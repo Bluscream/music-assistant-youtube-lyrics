@@ -72,6 +72,15 @@ Once installed and activated in **Music Assistant -> Settings -> Integration / P
 3. **Allow Auto-Generated Transcripts:** Toggle to retrieve auto-generated transcripts if manual ones are not found.
 4. **Translate To Language Code:** Enter an optional target language (like `es`) to request machine translation.
 
+## Support Disclaimer
+
+> [!NOTE]
+> This provider is maintained solely for personal use and is actively supported only as long as I personally use [Music Assistant](https://music-assistant.io).
+> 
+> If you are unhappy with reaction times, issue resolution, or feature prioritization, you are welcome and encouraged to fork this repository and continue development.
+
+---
+
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+This project is released into the public domain under [The Unlicense](LICENSE).
