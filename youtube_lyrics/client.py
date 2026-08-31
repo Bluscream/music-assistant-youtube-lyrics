@@ -4,19 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-from youtube_transcript_api import YouTubeTranscriptApi
 import ytmusicapi
+from youtube_transcript_api import YouTubeTranscriptApi
 
 from .config import (
     CONF_ALLOW_GENERATED,
     CONF_LANGUAGES,
     CONF_TRANSLATE_TO,
 )
-
-if TYPE_CHECKING:
-    pass
 
 LOGGER = logging.getLogger(__name__)
 

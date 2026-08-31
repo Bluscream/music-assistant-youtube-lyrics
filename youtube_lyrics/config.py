@@ -8,8 +8,8 @@ from music_assistant_models.config_entries import ConfigEntry
 from music_assistant_models.enums import ConfigEntryType
 
 if TYPE_CHECKING:
-    from music_assistant_models.config_entries import ConfigValueType
     from music_assistant.mass import MusicAssistant
+    from music_assistant_models.config_entries import ConfigValueType
 
 CONF_ENABLE_SEARCH = "enable_search"
 CONF_LANGUAGES = "languages"
@@ -24,7 +24,6 @@ async def get_config_entries(
     values: dict[str, ConfigValueType] | None = None,
 ) -> tuple[ConfigEntry, ...]:
     """Return Config entries to setup this provider."""
-    # ruff: noqa: ARG001
     return (
         ConfigEntry(
             key=CONF_ENABLE_SEARCH,
