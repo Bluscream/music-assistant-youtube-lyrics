@@ -24,6 +24,7 @@ class YouTubeTranscriptClient:
     def __init__(self, config: Any) -> None:
         self.config = config
         self._ytm: ytmusicapi.YTMusic | None = None
+        self._transcript_cache: dict[str, str | None] = {}
 
     def get_ytm(self) -> ytmusicapi.YTMusic:
         """Get or initialize ytmusicapi client."""
@@ -49,6 +50,10 @@ class YouTubeTranscriptClient:
         self, video_id: str, track_name: str | None = None, artist_name: str | None = None
     ) -> str | None:
         """Retrieve and format transcript as LRC from a YouTube Video ID, with fallback search."""
+        cache_key = f"{video_id}:{track_name}:{artist_name}"
+        if cache_key in self._transcript_cache:
+            return self._transcript_cache[cache_key]
+
         languages_str = self.config.get_value(CONF_LANGUAGES, "en")
         languages = [lang.strip() for lang in languages_str.split(",") if lang.strip()]
         allow_generated = self.config.get_value(CONF_ALLOW_GENERATED, True)
@@ -125,13 +130,19 @@ class YouTubeTranscriptClient:
                     timestamp = self._seconds_to_lrc_timestamp(start_sec)
                     lrc_lines.append(f"{timestamp} {text}")
 
-                return "\n".join(lrc_lines)
+                result_str = "\n".join(lrc_lines)
+                return result_str
 
             except Exception as e:
                 LOGGER.warning("Failed to fetch transcript: %s", e)
                 return None
 
-        return await asyncio.to_thread(_fetch)
+        res = await asyncio.to_thread(_fetch)
+        if len(self._transcript_cache) > 1000:
+            for _ in range(100):
+                self._transcript_cache.pop(next(iter(self._transcript_cache)), None)
+        self._transcript_cache[cache_key] = res
+        return res
 
     @staticmethod
     def _seconds_to_lrc_timestamp(seconds: float) -> str:
