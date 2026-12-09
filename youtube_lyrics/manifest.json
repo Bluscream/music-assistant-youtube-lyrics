@@ -6,7 +6,7 @@
   "description": "Fetches track transcripts/lyrics from YouTube and YouTube Music.",
   "codeowners": ["@bluscream"],
   "requirements": [
-    "youtube-transcript-api==1.2.4",
+    "youtube-transcript-api==1.2.6",
     "ytmusicapi==1.12.4"
   ],
   "multi_instance": false,
