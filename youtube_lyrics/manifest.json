@@ -7,7 +7,7 @@
   "codeowners": ["@bluscream"],
   "requirements": [
     "youtube-transcript-api==1.2.4",
-    "ytmusicapi==1.12.1"
+    "ytmusicapi==1.12.4"
   ],
   "multi_instance": false,
   "allow_disable": true,
