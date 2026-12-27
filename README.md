@@ -1,13 +1,14 @@
 # Music Assistant YouTube Lyrics Metadata Provider
 
-A custom metadata provider plugin for [Music Assistant](https://github.com/music-assistant/server) that retrieves track transcripts/lyrics from YouTube and YouTube Music, converting them into time-synced LRC formats `[mm:ss.xx] Lyric text`.
+A metadata provider for [Music Assistant](https://github.com/music-assistant/server) that fetches the time-synced lyrics YouTube Music shows for a song.
 
 ## Features
 
-- **Synced Lyrics:** Formats YouTube transcripts into standard `LRC` format so that Music Assistant can render them as synced/karaoke-style lyrics.
-- **YouTube Music Resolve Search:** Option to search YouTube Music to fetch video IDs if the track does not come with a native YouTube/YTMusic provider mapping.
-- **Translatable Lyrics:** Option to automatically translate transcripts to your preferred language code if supported.
-- **Customizable Preferences:** Prioritize manual vs. auto-generated transcripts, select fallback languages, and enable/disable search.
+- **Licensed, synced lyrics:** The same lyrics YouTube Music shows (from Musixmatch, LyricFind and others), without an account. Songs without timed lyrics get the plain ones.
+- **Other sources too:** Optionally searches YouTube Music for tracks from files or other services. Only the same recording is accepted: title, artist, version and length (within 2 seconds) must match.
+- **Captions as a last resort:** Optionally uses a video's captions. The provider is then asked after all other lyrics providers. Auto-generated captions have their own switch, and are only used for tracks without any other lyrics.
+
+Requires Music Assistant 2.11 or newer.
 
 ## Installation
 
@@ -40,10 +41,6 @@ if [ -n "${PROVIDERS_DIR}" ]; then
         done
     fi
 
-    # Install dependencies if simplyrics is present
-    if [ -d "${PROVIDERS_DIR}/simplyrics" ]; then
-        /app/venv/bin/uv pip install ytmusicapi
-    fi
 fi
 
 # Run the original entrypoint logic
@@ -67,10 +64,17 @@ exec mass "$@"
 
 Once installed and activated in **Music Assistant -> Settings -> Integration / Plugins -> Add YouTube Lyrics**:
 
-1. **Search YouTube for video ID:** Enable/disable searching YouTube Music when playing tracks from other sources (like Spotify or local files).
-2. **Preferred Languages:** Comma-separated list of language codes to seek (e.g. `en,es,de`).
-3. **Allow Auto-Generated Transcripts:** Toggle to retrieve auto-generated transcripts if manual ones are not found.
-4. **Translate To Language Code:** Enter an optional target language (like `es`) to request machine translation.
+1. **Search YouTube Music for other tracks** (off)
+2. **Use video captions** (off): captions somebody wrote for the video.
+3. **Allow auto-generated captions** (off): speech recognition, often wrong.
+4. **Preferred caption languages** (`en`): comma-separated, e.g. `en,es,de`.
+5. **Translate captions to** (empty): a language code for machine translation.
+
+## Development
+
+`ruff format --check .`, `ruff check .`, `mypy` and `pytest`, in a virtualenv with Music Assistant 2.11
+(see the [Guest Player README](https://github.com/Bluscream/music-assistant-guest-player#development-tests-and-lint)
+for how to create one) plus the packages from `requirements-dev.txt` and `youtube_lyrics/manifest.json`.
 
 ## Support Disclaimer
 

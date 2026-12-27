@@ -1,6 +1,6 @@
-"""
-The YouTube Lyrics Metadata provider for Music Assistant.
-Retrieves song transcripts/lyrics from YouTube/YouTube Music and formats them as LRC.
+"""YouTube Lyrics metadata provider for Music Assistant.
+
+Fetches the time-synced lyrics YouTube Music shows for a song, with video captions as a fallback.
 """
 
 from __future__ import annotations
@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 
 from music_assistant_models.enums import ProviderFeature
 
-from .config import get_config_entries as get_config_entries
 from .provider import YouTubeLyricsProvider
 
 if TYPE_CHECKING:
@@ -24,8 +23,6 @@ SUPPORTED_FEATURES = {
 }
 
 
-async def setup(
-    mass: MusicAssistant, manifest: ProviderManifest, config: ProviderConfig
-) -> ProviderInstanceType:
+async def setup(mass: MusicAssistant, manifest: ProviderManifest, config: ProviderConfig) -> ProviderInstanceType:
     """Initialize provider(instance) with given configuration."""
     return YouTubeLyricsProvider(mass, manifest, config, SUPPORTED_FEATURES)

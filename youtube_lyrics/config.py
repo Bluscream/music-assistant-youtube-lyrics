@@ -2,59 +2,54 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from music_assistant_models.config_entries import ConfigEntry
 from music_assistant_models.enums import ConfigEntryType
 
-if TYPE_CHECKING:
-    from music_assistant.mass import MusicAssistant
-    from music_assistant_models.config_entries import ConfigValueType
-
 CONF_ENABLE_SEARCH = "enable_search"
-CONF_LANGUAGES = "languages"
+CONF_USE_CAPTIONS = "use_captions"
 CONF_ALLOW_GENERATED = "allow_generated"
+CONF_LANGUAGES = "languages"
 CONF_TRANSLATE_TO = "translate_to"
 
-
-async def get_config_entries(
-    mass: MusicAssistant,
-    instance_id: str | None = None,
-    action: str | None = None,
-    values: dict[str, ConfigValueType] | None = None,
-) -> tuple[ConfigEntry, ...]:
-    """Return Config entries to setup this provider."""
-    return (
-        ConfigEntry(
-            key=CONF_ENABLE_SEARCH,
-            type=ConfigEntryType.BOOLEAN,
-            label="Search YouTube for video ID",
-            description="If enabled, search YouTube Music when a track does not have a YouTube/YTMusic provider mapping.",
-            default_value=False,
-            required=True,
-        ),
-        ConfigEntry(
-            key=CONF_LANGUAGES,
-            type=ConfigEntryType.STRING,
-            label="Preferred Languages",
-            description="Comma-separated language codes in priority order (e.g., 'en,es,de').",
-            default_value="en",
-            required=True,
-        ),
-        ConfigEntry(
-            key=CONF_ALLOW_GENERATED,
-            type=ConfigEntryType.BOOLEAN,
-            label="Allow Auto-Generated Transcripts",
-            description="Allow retrieving auto-generated transcripts if manual ones are not available.",
-            default_value=True,
-            required=True,
-        ),
-        ConfigEntry(
-            key=CONF_TRANSLATE_TO,
-            type=ConfigEntryType.STRING,
-            label="Translate To Language Code",
-            description="Optional target language code to translate the transcript to (e.g. 'es', 'fr'). Leave blank to disable translation.",
-            default_value="",
-            required=False,
-        ),
-    )
+CONFIG_ENTRIES = (
+    ConfigEntry(
+        key=CONF_ENABLE_SEARCH,
+        type=ConfigEntryType.BOOLEAN,
+        label="Search YouTube Music for other tracks",
+        description="Also look up tracks that do not come from YouTube. Only a result with the same title, artist, version and length is used.",
+        default_value=False,
+        required=False,
+    ),
+    ConfigEntry(
+        key=CONF_USE_CAPTIONS,
+        type=ConfigEntryType.BOOLEAN,
+        label="Use video captions",
+        description="When YouTube Music has no timed lyrics, use the captions somebody wrote for the video. This provider is then asked after all other lyrics providers, so that captions stay a last resort.",
+        default_value=False,
+        required=False,
+    ),
+    ConfigEntry(
+        key=CONF_ALLOW_GENERATED,
+        type=ConfigEntryType.BOOLEAN,
+        label="Allow auto-generated captions",
+        description="Also use captions made by speech recognition, but only for tracks without any other lyrics. They are often wrong. Needs 'Use video captions'.",
+        default_value=False,
+        required=False,
+    ),
+    ConfigEntry(
+        key=CONF_LANGUAGES,
+        type=ConfigEntryType.STRING,
+        label="Preferred caption languages",
+        description="Comma-separated language codes in priority order (e.g. 'en,es,de'). 'en' includes variants such as 'en-GB'.",
+        default_value="en",
+        required=False,
+    ),
+    ConfigEntry(
+        key=CONF_TRANSLATE_TO,
+        type=ConfigEntryType.STRING,
+        label="Translate captions to",
+        description="Optional language code to machine-translate captions to (e.g. 'es'). Leave blank for the original text.",
+        default_value="",
+        required=False,
+    ),
+)

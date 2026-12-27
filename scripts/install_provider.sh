@@ -130,7 +130,7 @@ fi
 TMPDIR="$(mktemp -d 2>/dev/null || mktemp -d -t mip)"
 trap 'rm -rf "$TMPDIR"' EXIT INT TERM
 
-TARBALL_URL="https://codeload.github.com/$REPO_OWNER/$REPO_NAME/tar.gz/refs/heads/$REF"
+TARBALL_URL="https://codeload.github.com/$REPO_OWNER/$REPO_NAME/tar.gz/$REF"
 log "Downloading $TARBALL_URL"
 curl -fsSL "$TARBALL_URL" -o "$TMPDIR/repo.tar.gz" \
     || die "download failed (check --ref or your network)"
@@ -139,10 +139,12 @@ log "Extracting..."
 tar -xzf "$TMPDIR/repo.tar.gz" -C "$TMPDIR" \
     || die "extraction failed (corrupt archive?)"
 
-SAFE_REF="$(printf '%s' "$REF" | tr '/' '-')"
-SRC_ROOT="$TMPDIR/$REPO_NAME-$SAFE_REF"
-[ -d "$SRC_ROOT/$PROVIDER_DIR" ] \
-    || die "$PROVIDER_DIR/ not found in archive at $SRC_ROOT"
+# GitHub names the folder after the ref, without the "v" of a version tag.
+SRC_ROOT=""
+for dir in "$TMPDIR/$REPO_NAME-"*; do
+    [ -d "$dir/$PROVIDER_DIR" ] && SRC_ROOT="$dir"
+done
+[ -n "$SRC_ROOT" ] || die "$PROVIDER_DIR/ not found in the downloaded archive"
 
 # --- Stage to /config -------------------------------------------------------
 
@@ -152,8 +154,11 @@ if [ "$NO_STAGE" -ne 1 ]; then
 
     if [ -e "$STAGE_TARGET" ]; then
         if [ "$FORCE" -ne 1 ]; then
+            # With "curl ... | sh" the script itself is on stdin, so ask on the terminal.
+            (: </dev/tty) 2>/dev/null \
+                || die "$STAGE_TARGET already exists (use --force to overwrite it)"
             printf '%s already exists. Overwrite? [y/N] ' "$STAGE_TARGET"
-            read -r reply
+            read -r reply </dev/tty
             case "$reply" in
                 y|Y|yes|YES) ;;
                 *) die "aborted by user (use --force to skip this prompt)" ;;
@@ -178,9 +183,7 @@ docker cp "$SRC_ROOT/$PROVIDER_DIR" "$MA_ID:$DST_DIR/" \
     || die "docker cp failed. Is the MA container running?"
 log "Provider files copied OK"
 
-# Install python dependencies inside container
-log "Installing dependencies (youtube-transcript-api, ytmusicapi) inside container venv..."
-docker exec "$MA_ID" /usr/local/bin/pip install --target "/app/venv/lib/$PYTHON_VERSION/site-packages" youtube-transcript-api ytmusicapi || true
+# Music Assistant installs the Python packages listed in manifest.json when it loads the provider.
 
 # --- Restart MA -------------------------------------------------------------
 
@@ -202,5 +205,5 @@ Install complete.
 Next steps:
   1. Open Music Assistant Settings -> Integration/Plugins -> Add
      and select "YouTube Lyrics".
-  2. Configure your options (Search, languages, translation).
+  2. Configure your options (search, captions, languages).
 EOF

@@ -3,11 +3,13 @@
   "domain": "youtube_lyrics",
   "stage": "stable",
   "name": "YouTube Lyrics",
-  "description": "Fetches track transcripts/lyrics from YouTube and YouTube Music.",
-  "codeowners": ["@bluscream"],
+  "description": "Fetches time-synced lyrics from YouTube Music, with video captions as an optional fallback.",
+  "codeowners": [
+    "@bluscream"
+  ],
   "requirements": [
-    "youtube-transcript-api==1.2.6",
-    "ytmusicapi==1.12.4"
+    "youtube-transcript-api==1.2.4",
+    "ytmusicapi==1.12.3"
   ],
   "multi_instance": false,
   "allow_disable": true,
